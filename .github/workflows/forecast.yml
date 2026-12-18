@@ -1,0 +1,34 @@
+name: Refresh official municipal forecast
+on:
+  schedule:
+    - cron: '13 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['forecast.py', 'test_forecast.py', '.github/workflows/forecast.yml']
+permissions:
+  contents: write
+concurrency:
+  group: municipal-forecast
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest test_forecast
+      - run: python forecast.py
+      - name: Publish verified municipal forecast
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/forecast-07011.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh official Calvia forecast'
+            git pull --rebase
+            git push
+          fi

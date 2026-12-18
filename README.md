@@ -36,3 +36,7 @@ Tests: `python -m unittest test_collector` (from this directory).
 Live check: `python collector.py`. Never replace a failed fetch with an empty list.
 Published files: `data/warnings.json`, `data/zones.json.gz`.
 No mobile push notifications are sent.
+
+## Municipal forecast
+
+`forecast.py` also publishes the official public Calvià municipal daily forecast in `data/forecast-07011.json`. The separate `forecast.yml` workflow refreshes it hourly at minute 13 (GitHub scheduling may be delayed), using the AEMET public municipal XML without a key. Tests reject stale data, error HTML, wrong municipalities and invalid temperature ranges; a failed fetch retains the previous file. Each snapshot preserves official issue and collection times. Rain probability is the maximum of the published intervals, and the sky text comes from the longest available interval. Data describe the municipality, not a local weather station. The application rejects snapshots older than six hours or issued more than 36 hours ago. This contains public weather only; no account or preference data.
